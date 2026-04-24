@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBI Psychology Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #2a2f42;
+    --accent: #4fc3f7;
+    --accent2: #b39ddb;
+    --danger: #ef5350;
+    --success: #66bb6a;
+    --text: #e8eaf0;
+    --muted: #7b82a0;
+    --gold: #ffd54f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%;
+    left: -20%;
+    width: 80vw;
+    height: 80vw;
+    background: radial-gradient(circle, rgba(79,195,247,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%;
+    right: -20%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(179,157,219,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--accent2);
+  }
+
+  .header .subtitle {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Progress ── */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    animation: fadeIn 0.5s 0.3s both;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.08em;
+    animation: fadeIn 0.5s 0.3s both;
+  }
+
+  /* ── Question Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.45s cubic-bezier(0.4,0,0.2,1) both;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .q-number {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .q-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+    color: var(--text);
+  }
+
+  /* ── Options ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn .opt-letter {
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    transition: all 0.2s ease;
+    margin-top: 0.1rem;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(79,195,247,0.06);
+    transform: translateX(4px);
+  }
+
+  .option-btn:hover:not(:disabled) .opt-letter {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .option-btn.correct {
+    border-color: var(--success);
+    background: rgba(102,187,106,0.08);
+    animation: pulse-green 0.4s ease;
+  }
+
+  .option-btn.correct .opt-letter {
+    background: var(--success);
+    color: var(--bg);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(239,83,80,0.08);
+    animation: shake 0.4s ease;
+  }
+
+  .option-btn.wrong .opt-letter {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .option-btn.reveal-correct {
+    border-color: var(--success);
+    opacity: 0.55;
+  }
+
+  .option-btn.reveal-correct .opt-letter {
+    background: var(--success);
+    color: var(--bg);
+  }
+
+  /* ── Explanation ── */
+  .explanation {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: var(--muted);
+    animation: fadeIn 0.4s ease both;
+    display: none;
+  }
+
+  .explanation strong { color: var(--accent2); }
+
+  /* ── Next Button ── */
+  .next-btn {
+    margin-top: 1.75rem;
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--accent), #0288d1);
+    border: none;
+    border-radius: 10px;
+    color: var(--bg);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.2s, transform 0.2s;
+    animation: fadeIn 0.3s ease both;
+  }
+
+  .next-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ── Results Screen ── */
+  .results {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    text-align: center;
+    display: none;
+    animation: slideUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .results::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .score-ring {
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .score-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .score-ring .ring-bg {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 8;
+  }
+
+  .score-ring .ring-fill {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke: url(#ringGrad);
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .score-number {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .score-number span {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    margin-top: 0.25rem;
+  }
+
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-subtitle {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .rb-item {
+    text-align: center;
+  }
+
+  .rb-item .rb-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--text);
+  }
+
+  .rb-item .rb-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  .restart-btn {
+    padding: 0.9rem 2.5rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .restart-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    60%      { transform: translateX(6px); }
+  }
+
+  @keyframes pulse-green {
+    0%   { box-shadow: 0 0 0 0 rgba(102,187,106,0.4); }
+    70%  { box-shadow: 0 0 0 10px rgba(102,187,106,0); }
+    100% { box-shadow: 0 0 0 0 rgba(102,187,106,0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <p class="eyebrow">Psychology — Unit 7</p>
+    <h1>Traumatic <em>Brain Injury</em></h1>
+    <p class="subtitle">10 questions · Multiple choice · Explanations included</p>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quizArea">
+    <div class="progress-label">
+      <span id="progressText">Question 1 of 10</span>
+      <span id="scoreText">Score: 0</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:10%"></div>
+    </div>
+
+    <div class="card" id="questionCard">
+      <p class="q-number" id="qNumber">01 / 10</p>
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="optionsContainer"></div>
+      <div class="explanation" id="explanation"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="resultsScreen">
+    <div class="score-ring">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4fc3f7"/>
+            <stop offset="100%" stop-color="#b39ddb"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="65" cy="65" r="55"/>
+        <circle class="ring-fill" id="ringFill" cx="65" cy="65" r="55"
+                stroke-dasharray="345.4" stroke-dashoffset="345.4"/>
+      </svg>
+      <div class="score-number" id="scoreDisplay">0<span>/ 10</span></div>
+    </div>
+
+    <h2 class="result-title" id="resultTitle">–</h2>
+    <p class="result-subtitle" id="resultSub">–</p>
+
+    <div class="result-breakdown">
+      <div class="rb-item">
+        <div class="rb-val" id="rbCorrect" style="color:var(--success)">–</div>
+        <div class="rb-label">Correct</div>
+      </div>
+      <div class="rb-item">
+        <div class="rb-val" id="rbWrong" style="color:var(--danger)">–</div>
+        <div class="rb-label">Incorrect</div>
+      </div>
+      <div class="rb-item">
+        <div class="rb-val" id="rbPct" style="color:var(--accent)">–</div>
+        <div class="rb-label">Score</div>
+      </div>
+    </div>
+
+    <button class="restart-btn" onclick="restartQuiz()">↺ Retake Quiz</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Which of the following best defines a Traumatic Brain Injury (TBI)?",
+    options: [
+      "A degenerative neurological disease caused by genetics",
+      "An alteration in brain function caused by an external force",
+      "A stroke caused by a blocked blood vessel",
+      "A psychiatric disorder resulting from childhood trauma"
+    ],
+    answer: 1,
+    explanation: "<strong>TBI</strong> is defined as an alteration in brain function (or pathological evidence of brain injury) caused by an external mechanical force — such as a blow, jolt, or penetrating injury to the head. It is distinct from strokes, degenerative diseases, or psychiatric conditions."
+  },
+  {
+    q: "Which brain structure is most commonly associated with memory consolidation and is frequently damaged in moderate-to-severe TBI?",
+    options: ["Amygdala", "Cerebellum", "Hippocampus", "Thalamus"],
+    answer: 2,
+    explanation: "The <strong>hippocampus</strong> is critical for converting short-term memories into long-term ones (consolidation). It is particularly vulnerable to TBI due to its sensitivity to hypoxia, diffuse axonal injury, and excitotoxicity that follow head trauma."
+  },
+  {
+    q: "Diffuse Axonal Injury (DAI) in TBI is primarily caused by which mechanism?",
+    options: [
+      "Direct skull fracture at the impact site",
+      "Rapid rotation and acceleration-deceleration forces stretching axons",
+      "Chronic inflammation from repeated concussions only",
+      "Hemorrhage within the subarachnoid space"
+    ],
+    answer: 1,
+    explanation: "<strong>Diffuse Axonal Injury (DAI)</strong> results from rotational and acceleration-deceleration forces that stretch, shear, or sever axons throughout the white matter. It is the most common and devastating pathology in closed-head TBI and can occur even without visible structural damage on a CT scan."
+  },
+  {
+    q: "Post-concussive syndrome following a mild TBI most commonly includes which cluster of symptoms?",
+    options: [
+      "Seizures, paralysis, and aphasia",
+      "Headache, cognitive fog, fatigue, and irritability",
+      "Visual hallucinations and psychosis",
+      "Complete amnesia for all prior autobiographical memories"
+    ],
+    answer: 1,
+    explanation: "<strong>Post-concussive syndrome (PCS)</strong> presents with headache, cognitive fog ('brain fog'), fatigue, sleep disturbance, and mood changes like irritability or depression. These symptoms typically resolve within weeks but can persist for months or years in some patients."
+  },
+  {
+    q: "Which neuroimaging technique is considered MOST sensitive for detecting subtle white matter damage in TBI?",
+    options: [
+      "Standard CT scan",
+      "X-ray of the skull",
+      "Diffusion Tensor Imaging (DTI)",
+      "Electroencephalography (EEG)"
+    ],
+    answer: 2,
+    explanation: "<strong>Diffusion Tensor Imaging (DTI)</strong> is an advanced MRI technique that maps the diffusion of water along white matter tracts. It can detect microstructural axonal damage invisible on standard CT or conventional MRI, making it the most sensitive tool for identifying DAI and subtle TBI pathology."
+  },
+  {
+    q: "Chronic Traumatic Encephalopathy (CTE) is a neurodegenerative disease most closely associated with:",
+    options: [
+      "A single high-severity TBI event in childhood",
+      "Repetitive sub-concussive and concussive head impacts over time",
+      "Exposure to neurotoxic chemicals in the environment",
+      "Genetic mutations in the APP gene on chromosome 21"
+    ],
+    answer: 1,
+    explanation: "<strong>CTE</strong> is a progressive neurodegenerative condition linked to <em>repetitive</em> head trauma — including sub-concussive impacts that may not produce obvious symptoms at the time. It has been widely documented in contact-sport athletes and military veterans. Pathologically, CTE is characterized by abnormal tau protein accumulation."
+  },
+  {
+    q: "Following a severe TBI, a patient shows preserved ability to form new memories but cannot recall any events from the five years before the injury. This best illustrates:",
+    options: [
+      "Anterograde amnesia",
+      "Retrograde amnesia",
+      "Source amnesia",
+      "Transient global amnesia"
+    ],
+    answer: 1,
+    explanation: "<strong>Retrograde amnesia</strong> involves loss of memories formed <em>before</em> the injury. In contrast, anterograde amnesia is difficulty forming <em>new</em> memories after the injury. The case described — preserved new learning but lost prior memories — is a classic presentation of retrograde amnesia."
+  },
+  {
+    q: "According to the CDC classification, a TBI with a Glasgow Coma Scale (GCS) score of 13–15 is classified as:",
+    options: ["Severe TBI", "Moderate TBI", "Mild TBI (concussion)", "Sub-concussive TBI"],
+    answer: 2,
+    explanation: "The <strong>Glasgow Coma Scale (GCS)</strong> scores consciousness from 3–15. A score of <strong>13–15</strong> indicates <em>mild TBI</em> (concussion); <strong>9–12</strong> is moderate; and <strong>3–8</strong> is severe. Mild TBI is the most common category, accounting for roughly 75–90% of all TBI cases."
+  },
+  {
+    q: "Which psychological disorder is MOST commonly comorbid with TBI in returning military veterans?",
+    options: [
+      "Bipolar I Disorder",
+      "Post-Traumatic Stress Disorder (PTSD)",
+      "Obsessive-Compulsive Disorder (OCD)",
+      "Schizophrenia"
+    ],
+    answer: 1,
+    explanation: "<strong>PTSD</strong> and TBI are frequently co-occurring in combat veterans — sometimes called the 'signature wounds' of recent conflicts. The overlap complicates diagnosis because both conditions share symptoms such as cognitive difficulties, irritability, sleep disturbance, and emotional dysregulation. Research estimates PTSD co-occurs in 30–50% of veterans with TBI."
+  },
+  {
+    q: "Which of the following is a validated, evidence-based approach used in TBI rehabilitation to address cognitive deficits?",
+    options: [
+      "Psychoanalytic free association",
+      "Cognitive Rehabilitation Therapy (CRT)",
+      "Systematic desensitization",
+      "Electroconvulsive Therapy (ECT)"
+    ],
+    answer: 1,
+    explanation: "<strong>Cognitive Rehabilitation Therapy (CRT)</strong> is a structured, evidence-based intervention that targets TBI-related cognitive impairments including attention, memory, executive function, and processing speed. Techniques include compensatory strategy training, errorless learning, and goal management training. It is recommended by major clinical guidelines for both acute and chronic TBI."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+  const letters = ['A','B','C','D'];
+
+  document.getElementById('qNumber').textContent =
+    String(current + 1).padStart(2,'0') + ' / ' + questions.length;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progressText').textContent =
+    `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('scoreText').textContent = `Score: ${score}`;
+  document.getElementById('progressBar').style.width =
+    ((current + 1) / questions.length * 100) + '%';
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('explanation').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  // Re-animate card
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'slideUp 0.4s cubic-bezier(0.4,0,0.2,1) both';
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+
+  btns.forEach(b => b.disabled = true);
+
+  if (idx === q.answer) {
+    btn.classList.add('correct');
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    btns[q.answer].classList.add('reveal-correct');
+  }
+
+  // Show explanation
+  const expEl = document.getElementById('explanation');
+  expEl.innerHTML = q.explanation;
+  expEl.style.display = 'block';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = current < questions.length - 1
+    ? 'Next Question →'
+    : 'See Results →';
+
+  document.getElementById('scoreText').textContent = `Score: ${score}`;
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizArea').style.display = 'none';
+  const rs = document.getElementById('resultsScreen');
+  rs.style.display = 'block';
+
+  document.getElementById('scoreDisplay').innerHTML =
+    score + '<span>/ 10</span>';
+  document.getElementById('rbCorrect').textContent = score;
+  document.getElementById('rbWrong').textContent = questions.length - score;
+  const pct = Math.round(score / questions.length * 100);
+  document.getElementById('rbPct').textContent = pct + '%';
+
+  const titles = [
+    [0,  3,  "Keep Studying", "Review the material and try again."],
+    [4,  5,  "Getting There", "Solid foundation — a bit more study will help."],
+    [6,  7,  "Good Work!", "You've got a working knowledge of TBI."],
+    [8,  9,  "Great Job!", "Strong understanding of TBI concepts."],
+    [10, 10, "Perfect Score!", "Exceptional mastery of TBI psychology."]
+  ];
+
+  const [,, title, sub] = titles.find(([lo, hi]) => score >= lo && score <= hi);
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = sub;
+
+  // Animate ring
+  setTimeout(() => {
+    const circumference = 345.4;
+    const offset = circumference * (1 - score / questions.length);
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+  }, 100);
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('ringFill').style.strokeDashoffset = '345.4';
+  loadQuestion();
+}
+
+// Init
+loadQuestion();
+</script>
+</body>
+</html>
